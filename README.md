@@ -23,7 +23,6 @@
   <a href="#authorization">授权引导</a> ·
   <a href="#pitfalls">坑位清单</a> ·
   <a href="#security">安全加固</a> ·
-  <a href="#recovery">常见问题</a>
 </p>
 
 ---
@@ -163,7 +162,7 @@ AGENT_SSH_USER=<你的Windows用户名> AGENT_SSH_HOST=<你电脑的Tailscale地
 
 <a name="pitfalls"></a>
 
-## 坑位清单（实测踩过）
+## 坑位清单
 
 1. **系统自带 OpenSSH.Server 可能是坏的。** 症状：sshd 服务启动 60 秒超时、事件日志为空、前台调试无输出；`sshd.exe -V` 退出码 `-1073741511`（入口点找不到，目录内文件版本混杂）。卸载重装可选功能无效，winget 源里也没有 `Microsoft.OpenSSH.Beta` 包。**解法**：从微软官方 GitHub [Win32-OpenSSH](https://github.com/PowerShell/Win32-OpenSSH/releases) 下载 zip 装到 `C:\Program Files\OpenSSH`，跑自带 `install-sshd.ps1` 注册服务。`Install-Sshd.ps1` 已自动处理这条路径。注意：独立包不自动更新，出漏洞需手动升级。
 2. **authorized_keys 必须纯 ASCII + 收紧 ACL。** PowerShell 5.1 默认编码写出的文件 sshd 可能不认；`.ssh` 目录权限太宽也会被拒。`Add-AgentKey.ps1` 已处理编码与 ACL。管理员账号还要写 `C:\ProgramData\ssh\administrators_authorized_keys`，两处都要写。
@@ -172,31 +171,9 @@ AGENT_SSH_USER=<你的Windows用户名> AGENT_SSH_HOST=<你电脑的Tailscale地
 5. **WARP 与 Tailscale 可能打架。** Cloudflare WARP 客户端（全局代理）和 Tailscale 都接管网络路由，同时开可能互相干扰；cloudflared 隧道则完全不冲突。`Check-Environment.ps1` 会先查清。
 6. **托盘文案要说人话。** Agent 是用时才连的，所以状态是三档：**已关闭 / 已开启（未运行）/ 运行中**，不要写「未连接」——那会让人误以为连接坏了。
 
-<a name="security"></a>
+### 异常处理
 
-## 安全与加固（先询问，再执行）
-
-默认装完的状态：sshd 监听所有网卡、密码登录开启、防火墙 22 端口对所有来源放行。公网层面安全（没做端口映射、没发布到隧道，互联网扫不到），但**局域网内任何设备都能连 22 端口尝试密码爆破**——家里网络还好，公共 WiFi、公司网、被入侵的智能设备都是入口。
-
-三项加固能把攻击面收窄到只剩一条路：
-
-| 加固项 | 挡什么 | 影响 / 风险 |
-| --- | --- | --- |
-| 防火墙 22 端口仅放行 Tailscale 网段 `100.64.0.0/10` | 局域网设备连不进来 | 无副作用，推荐先做 |
-| 关闭密码登录（`PasswordAuthentication no`）+ `AllowUsers` 限定账号 | 密码爆破彻底失效，只认公钥 | 公钥丢失后只能本地恢复（见常见问题） |
-| 公钥绑定来源 `from="<Agent的tailnet地址>"` | 私钥即使泄露，换个来源也用不了 | **写错会把 Agent 锁在门外**；必须先从 sshd 日志确认 Agent 的真实来源地址再写 |
-
-> **铁律：加固步骤必须先逐项询问电脑主人，说明每项挡什么、有什么影响、锁门了怎么恢复，得到同意后才执行；同意后分步做、每步验证连接还通，再做下一步。不得把加固当作默认步骤自动应用。**
-
-`scripts/Harden-Sshd.ps1` 按这个规则设计：每一项是独立开关，运行前逐项打印影响并要求输入确认，不带开关就什么都不改。
-
-残余风险（知情即可）：Agent 的私钥通常在云端、无口令，登录的是你的管理员账号，等于完整管理员 shell——桌面开关关掉可使该风险归零；Tailscale 默认 ACL 下 tailnet 内任何设备可达你电脑端口，账号请开 MFA。
-
-<a name="recovery"></a>
-
-## 常见问题
-
-正常流程用不到这一节，遇到异常时再展开查阅。
+正常流程用不到，遇到异常时再展开查阅。
 
 <details>
 <summary>公钥文件异常、sshd 起不来、完全卸载</summary>
@@ -217,6 +194,26 @@ Restart-Service sshd
 **完全卸载**：停服务并删除（`Stop-Service sshd; sc.exe delete sshd`）、删防火墙规则 `sshd`、删桌面开关与托盘自启项、Tailscale 里移除 Agent 设备。
 
 </details>
+
+<a name="security"></a>
+
+## 安全与加固（先询问，再执行）
+
+默认装完的状态：sshd 监听所有网卡、密码登录开启、防火墙 22 端口对所有来源放行。公网层面安全（没做端口映射、没发布到隧道，互联网扫不到），但**局域网内任何设备都能连 22 端口尝试密码爆破**——家里网络还好，公共 WiFi、公司网、被入侵的智能设备都是入口。
+
+三项加固能把攻击面收窄到只剩一条路：
+
+| 加固项 | 挡什么 | 影响 / 风险 |
+| --- | --- | --- |
+| 防火墙 22 端口仅放行 Tailscale 网段 `100.64.0.0/10` | 局域网设备连不进来 | 无副作用，推荐先做 |
+| 关闭密码登录（`PasswordAuthentication no`）+ `AllowUsers` 限定账号 | 密码爆破彻底失效，只认公钥 | 公钥丢失后只能本地恢复（见坑位清单「异常处理」） |
+| 公钥绑定来源 `from="<Agent的tailnet地址>"` | 私钥即使泄露，换个来源也用不了 | **写错会把 Agent 锁在门外**；必须先从 sshd 日志确认 Agent 的真实来源地址再写 |
+
+> **铁律：加固步骤必须先逐项询问电脑主人，说明每项挡什么、有什么影响、锁门了怎么恢复，得到同意后才执行；同意后分步做、每步验证连接还通，再做下一步。不得把加固当作默认步骤自动应用。**
+
+`scripts/Harden-Sshd.ps1` 按这个规则设计：每一项是独立开关，运行前逐项打印影响并要求输入确认，不带开关就什么都不改。
+
+残余风险（知情即可）：Agent 的私钥通常在云端、无口令，登录的是你的管理员账号，等于完整管理员 shell——桌面开关关掉可使该风险归零；Tailscale 默认 ACL 下 tailnet 内任何设备可达你电脑端口，账号请开 MFA。
 
 ## 仓库结构
 

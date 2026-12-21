@@ -10,7 +10,7 @@
   -RestrictFirewall   防火墙 22 端口仅放行 Tailscale 网段 100.64.0.0/10
                       （挡局域网设备，无副作用）
   -KeyOnlyAuth        关闭密码登录 + AllowUsers 限定账号
-                      （挡密码爆破；公钥丢失只能本地恢复，见 README 常见问题）
+                      （挡密码爆破；公钥丢失只能本地恢复，见 README 坑位清单「异常处理」）
   -BindKeySource      公钥绑定来源 from="<Agent tailnet 地址>"
                       （私钥泄露换来源也用不了；地址写错会锁门，
                         必须先从 sshd 日志确认 Agent 真实来源 IP）
@@ -55,7 +55,7 @@ if ($RestrictFirewall) {
 }
 
 if ($KeyOnlyAuth) {
-    if (Confirm-Step '关闭密码登录' "将写入 PasswordAuthentication no 与 AllowUsers $UserName，只认公钥。公钥丢失后只能在本地按 README 常见问题重写。") {
+    if (Confirm-Step '关闭密码登录' "将写入 PasswordAuthentication no 与 AllowUsers $UserName，只认公钥。公钥丢失后只能在本地按 README 坑位清单「异常处理」重写。") {
         $cfg = Get-Content $SshdConfig -Raw
         if ($cfg -notmatch '(?m)^PasswordAuthentication\s+no') { $cfg += "`nPasswordAuthentication no`n" }
         if ($cfg -notmatch "(?m)^AllowUsers\s+$UserName")     { $cfg += "AllowUsers $UserName`n" }
@@ -77,6 +77,6 @@ if ($BindKeySource) {
         }
         icacls 'C:\ProgramData\ssh\administrators_authorized_keys' /inheritance:r /grant 'Administrators:F' /grant 'SYSTEM:F' | Out-Null
         Restart-Service sshd
-        Write-Host '已绑定。请让 Agent 立即验证连接还通；不通则按 README 常见问题在本地重写公钥。'
+        Write-Host '已绑定。请让 Agent 立即验证连接还通；不通则按 README 坑位清单「异常处理」在本地重写公钥。'
     }
 }
