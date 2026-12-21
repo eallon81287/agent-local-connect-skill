@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="#case">使用案例</a> ·
   <a href="#why">为什么</a> ·
   <a href="#architecture">架构</a> ·
   <a href="#quickstart">快速开始</a> ·
@@ -36,6 +37,16 @@
 | 🔒 私有不暴露 | 🖥️ 真 shell 干活 | 🎛️ 你说了算 | 🧭 授权有引导 |
 | --- | --- | --- | --- |
 | 22 端口只在 tailnet 内可达，公网扫不到 | Agent 直接在本地项目里改代码、跑构建 | 桌面开关 + 托盘三档状态，关掉即断 | 登录/批准/UAC 每一步先说明再操作 |
+
+<a name="case"></a>
+
+## 使用案例：Muse
+
+本项目源自一个真实使用案例：[Muse](https://muse.ai)（Meta 的个人 AI Agent）运行在云端，需要进入用户的本地 Windows 电脑协助开发。
+
+实际落地过程：Muse 先只读摸底本地环境（确认与已有 Cloudflare Tunnel 项目不冲突），用户登录 Tailscale 并批准 Muse 的设备加入 tailnet，本地装好 sshd 并写入 Muse 的公钥后，Muse 即可用时 SSH 进本地项目改代码、跑构建。桌面开关与托盘图标让用户随时断开并看见运行状态；安全加固（防火墙收窄、关密码登录、公钥绑定来源）在逐项说明并取得用户同意后完成。
+
+这套流程随后被抽象成通用方案：不绑定 Muse，任何满足下方三个条件的云端 Personal Agent 都能复用。
 
 <a name="why"></a>
 
