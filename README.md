@@ -2,6 +2,8 @@
   <img src="assets/banner.svg" alt="Agent Local Connect Skill" width="100%">
 </p>
 
+<p align="center"><img src="assets/logo.png" alt="Agent Local Connect logo" width="120"></p>
+
 <h1 align="center">Agent Local Connect Skill</h1>
 
 <p align="center">
@@ -132,6 +134,17 @@ AGENT_SSH_USER=<你的Windows用户名> AGENT_SSH_HOST=<你电脑的Tailscale地
   ./scripts/agent-connect.sh "hostname"
 ```
 
+### 启动项（开机自启）
+
+装完后两个启动项自动就位，重启电脑不用手动开：
+
+| 启动项 | 方式 | 作用 |
+| --- | --- | --- |
+| sshd 服务 | Windows 服务启动类型 `Automatic` | 开机即监听，Agent 随时可连 |
+| 托盘图标 | 写入当前用户「启动」文件夹快捷方式 | 开机显示状态图标与弹窗 |
+
+不想开机自启：装开关时加 `-NoAutoStart`（不写托盘启动项）；sshd 改为手动启动用管理员 PowerShell 跑 `Set-Service sshd -StartupType Manual`。注意：桌面开关关掉的是当前运行状态，若 sshd 仍是自动启动，重启后会恢复开启——要长期关闭请同时改启动类型或用开关关后留意托盘状态。
+
 <a name="authorization"></a>
 
 ## 用户需要登录 / 授权的环节（引导）
@@ -222,7 +235,10 @@ Restart-Service sshd
 │   ├── RemoteToggle.ps1         # 开关/托盘本体（参数化，可换图标）
 │   ├── Harden-Sshd.ps1          # 安全加固（逐项确认，绝不默认执行）
 │   └── agent-connect.sh         # Agent 侧连接脚本（参数化）
-└── assets/banner.svg
+├── assets/
+│   ├── banner.svg
+│   ├── logo.png                 # 项目 Logo
+│   └── agent-on.ico / agent-off.ico  # 默认托盘图标（绿点=开、灰=关，可替换）
 ```
 
 ## License

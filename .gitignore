@@ -6,3 +6,6 @@ agent.pub
 *.ico
 *.png
 config.local.*
+!assets/logo.png
+!assets/agent-on.ico
+!assets/agent-off.ico
