@@ -18,6 +18,12 @@ $admin = (New-Object Security.Principal.WindowsPrincipal ([Security.Principal.Wi
          ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $admin) { throw '需要管理员权限：开始菜单搜 PowerShell -> 右键「以管理员身份运行」-> UAC 弹窗点「是」（可能需输管理员密码/PIN，只输在系统弹窗里），然后重新运行本脚本。' }
 
+# 安全护栏：InstallDir 必须位于 Program Files 下，防止误删任意目录
+$resolvedParent = [IO.Path]::GetFullPath((Split-Path $InstallDir -Parent))
+if ($resolvedParent -ne [IO.Path]::GetFullPath($env:ProgramFiles)) {
+    throw "InstallDir 必须直接位于 $env:ProgramFiles 下，当前值：$InstallDir"
+}
+
 $exe = Join-Path $InstallDir 'sshd.exe'
 if (Test-Path $exe) {
     & $exe -V 2>&1 | Select-Object -First 1
