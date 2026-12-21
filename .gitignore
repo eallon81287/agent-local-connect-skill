@@ -1,0 +1,8 @@
+# Never commit keys or personal icons/config
+*.pub
+*.pem
+id_*
+agent.pub
+*.ico
+*.png
+config.local.*

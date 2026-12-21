@@ -1,0 +1,12 @@
+name: agent-local-connect
+version: 1.0.0
+description: 云端 Agent 经 Tailscale + SSH 连接用户本地 Windows 电脑协助开发，含桌面开关、托盘状态与加固询问环节
+entry: SKILL.md
+platform: windows
+license: MIT
+tags:
+  - agent-skill
+  - tailscale
+  - ssh
+  - remote-development
+  - windows
