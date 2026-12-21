@@ -80,6 +80,24 @@ AGENT_SSH_USER=<你的Windows用户名> AGENT_SSH_HOST=<你电脑的Tailscale地
   ./scripts/agent-connect.sh "hostname"
 ```
 
+## 用户需要登录 / 授权的环节（引导）
+
+整个流程只有下面几个环节需要**你本人**登录或点授权，Agent 代替不了，也不应该代替。Agent 应在每一步开始前先告诉你「接下来会弹出什么、点什么、不要给什么」，等你确认完成再继续。
+
+| # | 环节 | 你要做什么 | 引导要点 |
+| --- | --- | --- | --- |
+| 1 | Tailscale 登录 | 在本地电脑安装 Tailscale，用你的账号登录（Google / Microsoft / GitHub 等身份提供商） | 只在 Tailscale 官方页面/客户端里输密码，**不要把密码发给 Agent**；建议给账号开 MFA。登录后托盘图标显示已连接即成功 |
+| 2 | 批准 Agent 设备加入 | Agent 发起加入后给你一个批准链接，你打开确认把 Agent 的设备加入你的 tailnet | 点之前核对设备名是不是 Agent 告诉你的那个；只批这一次预期的设备，陌生设备不要批。批完设备列表里会出现第 2 台 |
+| 3 | 管理员 PowerShell | 装 sshd、写公钥、加固这三步要在**管理员 PowerShell** 里跑：开始菜单搜 PowerShell → 右键「以管理员身份运行」→ UAC 弹窗点「是」 | UAC 可能要求输管理员密码/PIN，只输在系统弹窗里。环境检查和装开关不需要管理员。脚本检测到非管理员会直接报错停下，不会偷偷提权 |
+| 4 | 确认 Agent 公钥 | 把 Agent 给你的公钥存成 `agent.pub` 文件，运行 `Add-AgentKey.ps1` 写入 | 写入前核对公钥指纹与 Agent 报给你的是否一致；**只收公钥，私钥和任何密码都不该出现在你的电脑或聊天里** |
+| 5 | 首次连接确认 | Agent 首次 SSH 连接时核对主机密钥指纹 | Agent 应把指纹报给你，与本地 `ssh-keygen -lf C:\ProgramData\ssh\ssh_host_ed25519_key.pub` 的输出一致再继续 |
+| 6 | 安全加固同意 | 三项加固逐项听 Agent 说明（挡什么、影响、锁门恢复），同意哪项做哪项；脚本里还要逐项输入 `YES` | 不同意就跳过，不影响基本连接；每做完一项让 Agent 立即验证连接还通 |
+| 7 | 日常开关 | 双击桌面开关启停远程，UAC 弹窗点「是」 | 这是设计内的每次确认：关掉后 Agent 无法远程自己打开。托盘图标本身不需要授权 |
+
+**不需要你登录/授权的**：下载 Win32-OpenSSH（脚本从微软官方 GitHub 拉取，免登录）；克隆本仓库的公开版（免 GitHub 登录）；Agent 侧生成密钥、发起组网、连接验证（Agent 自己完成）。全程**不需要把 Windows 密码、Tailscale 密码或任何私钥交给 Agent**——谁向你要这些，谁就是错的。
+
+偶发弹窗：PowerShell 执行策略（脚本命令已带 `-ExecutionPolicy Bypass`，仅对本次运行生效，不改系统设置）；杀毒软件/SmartScreen 对新下载的 sshd 二进制的拦截提示——确认来源是微软官方 GitHub 后再放行。
+
 ## 坑位清单（实测踩过）
 
 1. **系统自带 OpenSSH.Server 可能是坏的。** 症状：sshd 服务启动 60 秒超时、事件日志为空、前台调试无输出；`sshd.exe -V` 退出码 `-1073741511`（入口点找不到，目录内文件版本混杂）。卸载重装可选功能无效，winget 源里也没有 `Microsoft.OpenSSH.Beta` 包。**解法**：从微软官方 GitHub [Win32-OpenSSH](https://github.com/PowerShell/Win32-OpenSSH/releases) 下载 zip 装到 `C:\Program Files\OpenSSH`，跑自带 `install-sshd.ps1` 注册服务。`Install-Sshd.ps1` 已自动处理这条路径。注意：独立包不自动更新，出漏洞需手动升级。

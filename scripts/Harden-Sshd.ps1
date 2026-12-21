@@ -38,7 +38,7 @@ if (-not ($RestrictFirewall -or $KeyOnlyAuth -or $BindKeySource)) {
 }
 $admin = (New-Object Security.Principal.WindowsPrincipal ([Security.Principal.WindowsIdentity]::GetCurrent())
          ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $admin) { throw '请以管理员身份运行 PowerShell 后再执行本脚本。' }
+if (-not $admin) { throw '需要管理员权限：开始菜单搜 PowerShell -> 右键「以管理员身份运行」-> UAC 弹窗点「是」（可能需输管理员密码/PIN，只输在系统弹窗里），然后重新运行本脚本。' }
 
 function Confirm-Step($title, $impact) {
     Write-Host "`n=== $title ==="
