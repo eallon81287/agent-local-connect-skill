@@ -25,7 +25,7 @@
   <a href="#authorization">授权引导</a> ·
   <a href="#pitfalls">坑位清单</a> ·
   <a href="#security">安全加固</a> ·
-  <a href="#recovery">故障恢复</a>
+  <a href="#recovery">常见问题</a>
 </p>
 
 ---
@@ -172,7 +172,7 @@ AGENT_SSH_USER=<你的Windows用户名> AGENT_SSH_HOST=<你电脑的Tailscale地
 | 加固项 | 挡什么 | 影响 / 风险 |
 | --- | --- | --- |
 | 防火墙 22 端口仅放行 Tailscale 网段 `100.64.0.0/10` | 局域网设备连不进来 | 无副作用，推荐先做 |
-| 关闭密码登录（`PasswordAuthentication no`）+ `AllowUsers` 限定账号 | 密码爆破彻底失效，只认公钥 | 公钥丢失后只能本地恢复（见故障恢复） |
+| 关闭密码登录（`PasswordAuthentication no`）+ `AllowUsers` 限定账号 | 密码爆破彻底失效，只认公钥 | 公钥丢失后只能本地恢复（见常见问题） |
 | 公钥绑定来源 `from="<Agent的tailnet地址>"` | 私钥即使泄露，换个来源也用不了 | **写错会把 Agent 锁在门外**；必须先从 sshd 日志确认 Agent 的真实来源地址再写 |
 
 > **铁律：加固步骤必须先逐项询问电脑主人，说明每项挡什么、有什么影响、锁门了怎么恢复，得到同意后才执行；同意后分步做、每步验证连接还通，再做下一步。不得把加固当作默认步骤自动应用。**
@@ -183,9 +183,14 @@ AGENT_SSH_USER=<你的Windows用户名> AGENT_SSH_HOST=<你电脑的Tailscale地
 
 <a name="recovery"></a>
 
-## 故障恢复
+## 常见问题
 
-**Agent 被锁在门外了**（改 authorized_keys 写坏、来源绑定写错）：在本地管理员 PowerShell 里重写公钥文件即可恢复，不需要重装：
+正常流程用不到这一节，遇到异常时再展开查阅。
+
+<details>
+<summary>公钥文件异常、sshd 起不来、完全卸载</summary>
+
+**公钥文件异常时**（如 authorized_keys 被写坏）：在本地管理员 PowerShell 里重写公钥文件即可，不需要重装：
 
 ```powershell
 # 把 Agent 的公钥重新写入两处（纯 ASCII）
@@ -199,6 +204,8 @@ Restart-Service sshd
 **sshd 起不来**：先跑 `& "C:\Program Files\OpenSSH\sshd.exe" -V; echo exit=$LASTEXITCODE`，非 0 说明二进制损坏，按坑位 1 重装 GitHub 版；再看 `Get-Service sshd` 与事件查看器 OpenSSH/Operational 日志。
 
 **完全卸载**：停服务并删除（`Stop-Service sshd; sc.exe delete sshd`）、删防火墙规则 `sshd`、删桌面开关与托盘自启项、Tailscale 里移除 Agent 设备。
+
+</details>
 
 ## 仓库结构
 

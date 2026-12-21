@@ -104,6 +104,6 @@ ssh -i <私钥路径> -o IdentitiesOnly=yes -o ConnectTimeout=15 <用户名>@<ta
 
 ## 故障恢复
 
-- **锁门**（authorized_keys 写坏/来源绑定错误）：用户本地管理员 PowerShell 重写两处公钥文件（纯 ASCII + ACL）并 `Restart-Service sshd`，命令见 README「故障恢复」。
+- **锁门**（authorized_keys 写坏/来源绑定错误）：用户本地管理员 PowerShell 重写两处公钥文件（纯 ASCII + ACL）并 `Restart-Service sshd`，命令见 README「常见问题」。
 - **sshd 起不来**：`sshd.exe -V` 看退出码，非 0 按第 3 步重装 GitHub 版；看 OpenSSH/Operational 事件日志。
 - **认证被拒但主机密钥交换成功**：先查 Agent 侧是否显式带了私钥（`-i` + `IdentitiesOnly=yes`），再查本地文件编码与 ACL。
