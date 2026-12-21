@@ -28,7 +28,7 @@
 
 ---
 
-让云端 Personal Agent通过 **Tailscale 私有组网 + SSH** 连接你本地的 Windows 电脑，协助本地项目开发——读代码、改文件、跑构建和测试、看日志、做 git 操作，改动直接落盘在你的电脑上，不用在聊天里来回传文件。
+让云端 Personal Agent 通过 **Tailscale 私有组网 + SSH** 连接你本地的 Windows 电脑，协助本地项目开发——读代码、改文件、跑构建和测试、看日志、做 git 操作，改动直接落盘在你的电脑上，不用在聊天里来回传文件。
 
 同时给你完整的控制权：桌面一个开关、右下角一个托盘图标，随时手动断开，状态一眼可见。
 
@@ -77,7 +77,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant U as 你（本地电脑）
-    participant A as 云端 Agent（云端）
+    participant A as 云端 Agent
     U->>U: 登录 Tailscale · 管理员 PowerShell 装 sshd
     A->>U: 发起加入 tailnet（批准链接）
     U->>A: 核对设备名后批准
@@ -232,7 +232,6 @@ Restart-Service sshd
 │   ├── Harden-Sshd.ps1          # 安全加固（逐项确认，绝不默认执行）
 │   └── agent-connect.sh         # Agent 侧连接脚本（参数化）
 ├── assets/
-│   ├── banner.svg
 │   ├── logo.png                 # 项目 Logo
 │   └── agent-on.ico / agent-off.ico  # 默认托盘图标（绿点=开、灰=关，可替换）
 ```
