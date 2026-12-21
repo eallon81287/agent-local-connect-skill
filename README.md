@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="Agent Local Connect Skill" width="100%">
-</p>
-
-<p align="center"><img src="assets/logo.png" alt="Agent Local Connect logo" width="120"></p>
+<p align="center"><img src="assets/logo.png" alt="Agent Local Connect logo" width="180"></p>
 
 <h1 align="center">Agent Local Connect Skill</h1>
 
