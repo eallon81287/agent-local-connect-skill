@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   远程连接开关 + 托盘状态图标（参数化，可换 Agent 名与图标）。
 
@@ -64,6 +64,9 @@ if ($Toggle) {
 }
 
 # Tray mode (default)
+# Single instance: repeated launches must not spawn duplicate tray icons
+$mutex = New-Object System.Threading.Mutex($false, 'AgentRemoteTraySingleInstance')
+if (-not $mutex.WaitOne(0)) { return }
 $notify = New-Object System.Windows.Forms.NotifyIcon
 $notify.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
@@ -90,10 +93,21 @@ $toggleAction = {
 }
 $itemToggle.add_Click($toggleAction)
 $notify.add_DoubleClick($toggleAction)
-$itemExit.add_Click({ $notify.Visible = $false; [System.Windows.Forms.Application]::Exit() })
+$itemExit.add_Click({ $script:userExit = $true; $notify.Visible = $false; [System.Windows.Forms.Application]::Exit() })
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 2000
 $timer.add_Tick({ Update-State })
 Update-State
 $timer.Start()
-[System.Windows.Forms.Application]::Run()
+# Self-healing message loop: Run() returning (exit broadcast, duplicate
+# instance teardown) must not kill the tray; only the exit menu item does.
+while ($true) {
+    try {
+        [System.Windows.Forms.Application]::Run()
+        if ($script:userExit) { break }
+        $notify.Visible = $true
+        Start-Sleep -Seconds 2
+    } catch {
+        Start-Sleep -Seconds 5
+    }
+}
